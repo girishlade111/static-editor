@@ -1,0 +1,948 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+@import '@vscode/codicons/dist/codicon.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LADESTACK DESIGN SYSTEM — High-Contrast Modern Minimalist Architecture
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --card: oklch(1.00 0 0);
+  --ring: oklch(0 0 0);
+  --input: oklch(0.94 0 0);
+  --muted: oklch(0.97 0 0);
+  --accent: oklch(0.94 0 0);
+  --border: oklch(0.92 0 0);
+  --radius: 0.5rem;
+  --chart-1: oklch(0.81 0.17 75.35);
+  --chart-2: oklch(0.55 0.22 264.53);
+  --chart-3: oklch(0.72 0 0);
+  --chart-4: oklch(0.92 0 0);
+  --chart-5: oklch(0.56 0 0);
+  --popover: oklch(0.99 0 0);
+  --primary: oklch(0 0 0);
+  --sidebar: oklch(0.99 0 0);
+  --font-mono: Geist Mono, monospace;
+  --font-sans: Geist, sans-serif;
+  --secondary: oklch(0.94 0 0);
+  --background: oklch(0.99 0 0);
+  --font-serif: Georgia, serif;
+  --foreground: oklch(0 0 0);
+  --destructive: oklch(0.63 0.19 23.03);
+  --shadow-blur: 2px;
+  --shadow-color: hsl(0 0% 0%);
+  --sidebar-ring: oklch(0 0 0);
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.18;
+  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-border: oklch(0.94 0 0);
+  --card-foreground: oklch(0 0 0);
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 1px;
+  --sidebar-primary: oklch(0 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --primary-foreground: oklch(1.00 0 0);
+  --sidebar-foreground: oklch(0 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --destructive-foreground: oklch(1.00 0 0);
+  --sidebar-accent-foreground: oklch(0 0 0);
+  --sidebar-primary-foreground: oklch(1.00 0 0);
+
+  /* Motion */
+  --transition-fast: 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* IDE Surfaces mapped to the design system */
+  --surface-canvas: var(--background);
+  --surface-base: var(--sidebar);
+  --surface-raised: var(--card);
+  --surface-overlay: var(--muted);
+  --surface-hover: var(--accent);
+  --surface-strong: var(--secondary);
+
+  --hover-overlay: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --active-overlay: color-mix(in srgb, var(--primary) 12%, transparent);
+
+  --product: var(--card);
+  --product-elevated: var(--popover);
+  --product-soft: var(--muted);
+  --product-border: var(--border);
+  --product-border-strong: var(--input);
+  --product-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --product-active: color-mix(in srgb, var(--primary) 14%, transparent);
+
+  --stroke-soft: var(--border);
+  --stroke-subtle: var(--border);
+  --stroke-strong: var(--input);
+
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: var(--muted-foreground);
+  --text-faint: var(--muted-foreground);
+  --text-on-dark: oklch(1.00 0 0);
+  --text-on-dark-soft: oklch(0.72 0 0);
+
+  --accent-fg: var(--primary-foreground);
+  --accent-hover: var(--accent);
+  --accent-muted: var(--muted-foreground);
+  --accent-subtle: color-mix(in srgb, var(--primary) 10%, transparent);
+  --accent-disabled: var(--muted);
+
+  --accent-teal: var(--chart-2);
+  --accent-teal-subtle: color-mix(in srgb, var(--chart-2) 16%, transparent);
+  --accent-amber: var(--chart-1);
+  --accent-amber-subtle: color-mix(in srgb, var(--chart-1) 16%, transparent);
+
+  --success: oklch(0.72 0.19 145);
+  --success-subtle: color-mix(in srgb, oklch(0.72 0.19 145) 14%, transparent);
+  --danger: var(--destructive);
+  --danger-subtle: color-mix(in srgb, var(--destructive) 14%, transparent);
+  --warning: var(--chart-1);
+  --warning-subtle: color-mix(in srgb, var(--chart-1) 14%, transparent);
+
+  --timeline-thinking: var(--chart-1);
+  --timeline-grep: var(--chart-2);
+  --timeline-read: var(--muted-foreground);
+  --timeline-edit: var(--primary);
+  --timeline-done: oklch(0.72 0.19 145);
+
+  --radius-xs: calc(var(--radius) * 0.5);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.75);
+
+  --shadow-elevated: var(--shadow-offset-x) var(--shadow-offset-y) var(--shadow-blur) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+
+  --font-display: var(--font-sans);
+
+  --vscode-bg-editor: var(--product);
+  --vscode-bg-sidebar: var(--surface-base);
+  --vscode-bg-activitybar: var(--surface-base);
+  --vscode-bg-panel: var(--product);
+  --vscode-bg-statusbar: var(--surface-base);
+  --vscode-border: var(--stroke-subtle);
+  --vscode-border-subtle: var(--stroke-soft);
+  --vscode-border-light: var(--stroke-strong);
+  --vscode-text-primary: var(--text-primary);
+  --vscode-text-secondary: var(--text-secondary);
+  --vscode-text-link: var(--primary);
+  --vscode-selection: color-mix(in srgb, var(--ring) 20%, transparent);
+  --vscode-line-highlight: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --vscode-cursor: var(--primary);
+  --vscode-error: var(--danger);
+  --vscode-warning: var(--warning);
+  --vscode-info: var(--accent-teal);
+  --vscode-success: var(--success);
+}
+
+.dark,
+[data-theme="dark"],
+html:not([data-theme="light"]) {
+  /* VS Code Dark Modern Core Palette */
+  --card: #252526;
+  --ring: #0078d4;
+  --input: #222222;
+  --muted: #2a2a2a;
+  --accent: #04395e;
+  --border: #2b2b2b;
+  --chart-1: #0078d4;
+  --chart-2: #264f78;
+  --chart-3: #cca700;
+  --chart-4: #4ec9b0;
+  --chart-5: #ce9178;
+  --popover: #252526;
+  --primary: #0078d4;
+  --sidebar: #181818;
+  --font-mono: "Geist Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, sans-serif;
+  --secondary: #313131;
+  --background: #1f1f1f;
+  --font-serif: Georgia, serif;
+  --foreground: #cccccc;
+  --destructive: #f14c4c;
+  --sidebar-ring: #0078d4;
+  --sidebar-accent: #04395e;
+  --sidebar-border: #2b2b2b;
+  --card-foreground: #cccccc;
+  --sidebar-primary: #0078d4;
+  --muted-foreground: #999999;
+  --accent-foreground: #ffffff;
+  --popover-foreground: #cccccc;
+  --primary-foreground: #ffffff;
+  --sidebar-foreground: #cccccc;
+  --secondary-foreground: #cccccc;
+  --destructive-foreground: #ffffff;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+
+  --surface-canvas: #1f1f1f;
+  --surface-base: #181818;
+  --surface-raised: #252526;
+  --surface-overlay: #2a2a2a;
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-strong: #313131;
+
+  --hover-overlay: rgba(255, 255, 255, 0.05);
+  --active-overlay: rgba(0, 120, 212, 0.2);
+
+  --product: #1f1f1f;
+  --product-elevated: #252526;
+  --product-soft: #181818;
+  --product-border: #2b2b2b;
+  --product-border-strong: #3c3c3c;
+  --product-hover: rgba(255, 255, 255, 0.05);
+  --product-active: #0078d4;
+
+  --stroke-soft: #2b2b2b;
+  --stroke-subtle: #2b2b2b;
+  --stroke-strong: #3c3c3c;
+
+  --text-primary: #cccccc;
+  --text-secondary: #999999;
+  --text-muted: #999999;
+  --text-faint: #6e7681;
+
+  --accent-fg: #ffffff;
+  --accent-hover: #026ec1;
+  --accent-muted: #999999;
+  --accent-subtle: rgba(0, 120, 212, 0.15);
+  --accent-disabled: var(--muted);
+}
+
+@theme inline {
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-radius: var(--radius);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-sidebar: var(--sidebar);
+  --color-font-mono: var(--font-mono);
+  --color-font-sans: var(--font-sans);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-font-serif: var(--font-serif);
+  --color-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-shadow-blur: var(--shadow-blur);
+  --color-shadow-color: var(--shadow-color);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-shadow-spread: var(--shadow-spread);
+  --color-shadow-opacity: var(--shadow-opacity);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-card-foreground: var(--card-foreground);
+  --color-shadow-offset-x: var(--shadow-offset-x);
+  --color-shadow-offset-y: var(--shadow-offset-y);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+h2 {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+h3 {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+h4 {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+code,
+kbd,
+pre,
+samp,
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+/* Focus ring: crisp high-contrast border and ring */
+*:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--ring) !important;
+    border-color: var(--ring) !important;
+}
+
+button {
+    transition: background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        transform 60ms ease-out;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* ─── Scrollbars ─────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--stroke-subtle);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--stroke-strong);
+    background-clip: content-box;
+}
+
+* {
+    scrollbar-color: var(--stroke-strong) transparent;
+    box-shadow: none !important;
+}
+
+/* Dark product surfaces get a light-tinted scrollbar, since the hairline ramp
+   would otherwise vanish against the navy. */
+.bg-product ::-webkit-scrollbar-thumb,
+.bg-product-elevated ::-webkit-scrollbar-thumb {
+    background: var(--product-border-strong);
+    background-clip: content-box;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LADESTACK UTILITY BRIDGE
+   ---------------------------------------------------------------------------
+   Ensures existing component utility classes map cleanly to LadeStack
+   high-contrast surfaces and accessible text.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+
+    /* ── Backgrounds ── */
+    .bg-gray-950 { background-color: var(--surface-canvas) !important; }
+    .bg-gray-900 { background-color: var(--surface-base) !important; }
+    .bg-gray-800 { background-color: var(--surface-raised) !important; }
+    .bg-gray-700 { background-color: var(--surface-overlay) !important; }
+    .bg-gray-600 { background-color: var(--surface-hover) !important; }
+    
+    .bg-gray-500\/20,
+    .bg-gray-500\/10 { background-color: var(--hover-overlay) !important; }
+    .bg-gray-200 { background-color: var(--surface-strong) !important; }
+    .bg-gray-100 { background-color: var(--surface-hover) !important; }
+    .bg-gray-50 { background-color: var(--surface-overlay) !important; }
+    .bg-white { background-color: var(--surface-raised) !important; }
+
+    /* Opacity-modified darks */
+    .bg-gray-900\/90 { background-color: rgba(19, 21, 31, 0.95) !important; }
+    .bg-gray-900\/50,
+    .bg-gray-800\/50 { background-color: rgba(19, 21, 31, 0.75) !important; }
+    .bg-gray-900\/20,
+    .bg-gray-800\/30 { background-color: rgba(19, 21, 31, 0.45) !important; }
+    .bg-gray-950\/60,
+    .bg-gray-700\/50 { background-color: rgba(12, 13, 20, 0.8) !important; }
+
+    /* Translucent accents */
+    .bg-white\/5,
+    .bg-white\/8 { background-color: rgba(255, 255, 255, 0.05) !important; }
+    .bg-white\/10,
+    .bg-white\/15,
+    .bg-white\/20 { background-color: rgba(255, 255, 255, 0.1) !important; }
+
+    .bg-black\/5,
+    .bg-black\/10,
+    .bg-black\/20 { background-color: rgba(0, 0, 0, 0.2) !important; }
+    .bg-black\/30,
+    .bg-black\/40,
+    .bg-black\/50 { background-color: rgba(0, 0, 0, 0.5) !important; }
+    .bg-black\/60,
+    .bg-black\/65,
+    .bg-black\/70,
+    .bg-black\/75,
+    .bg-black\/80 { background-color: rgba(0, 0, 0, 0.75) !important; }
+
+    /* ── Borders ── */
+    .border-gray-900,
+    .border-gray-800,
+    .border-gray-700 { border-color: var(--stroke-subtle) !important; }
+    .border-gray-600,
+    .border-gray-500,
+    .border-gray-400 { border-color: var(--stroke-strong) !important; }
+    .border-gray-300,
+    .border-gray-200,
+    .border-gray-100 { border-color: var(--stroke-soft) !important; }
+    .border-gray-800\/40,
+    .border-gray-700\/50,
+    .border-gray-700\/60,
+    .border-gray-500\/30 { border-color: var(--stroke-subtle) !important; }
+    .border-white\/10,
+    .border-white\/20,
+    .border-white\/30 { border-color: var(--stroke-subtle) !important; }
+
+    .divide-gray-700> :not([hidden])~ :not([hidden]),
+    .divide-gray-800> :not([hidden])~ :not([hidden]) {
+        border-color: var(--stroke-subtle) !important;
+    }
+
+    /* ── Text: Crisp, High-Contrast Scale ── */
+    .text-gray-900,
+    .text-gray-800 { color: var(--text-primary) !important; }
+    .text-gray-700,
+    .text-gray-600 { color: var(--text-secondary) !important; }
+    .text-gray-500,
+    .text-gray-400 { color: var(--text-muted) !important; }
+    .text-gray-300,
+    .text-gray-200,
+    .text-gray-100 { color: var(--text-secondary) !important; }
+    .text-white { color: #f8fafc !important; }
+
+    .placeholder-gray-600::placeholder { color: var(--text-muted) !important; }
+    .placeholder-gray-500::placeholder,
+    .placeholder-gray-400::placeholder { color: var(--text-faint) !important; }
+
+    /* ── Rings → coral ── */
+    .ring-gray-500,
+    .ring-gray-700 { --tw-ring-color: var(--stroke-strong) !important; }
+    .ring-blue-500,
+    .ring-purple-500,
+    .ring-violet-500,
+    .ring-red-500 { --tw-ring-color: var(--accent) !important; }
+
+    /* ── Non-neutral accents → DESIGN.md semantic tokens ──
+       The system has exactly one brand colour, so every third-party hue
+       collapses onto accent / teal / success / danger. */
+    .border-blue-500 { border-color: var(--accent) !important; }
+    .bg-blue-500,
+    .bg-blue-600 { background-color: var(--accent) !important; }
+    .text-blue-400,
+    .text-blue-500,
+    .text-blue-600,
+    .text-blue-700,
+    .text-blue-800,
+    .text-blue-900 { color: var(--accent) !important; }
+    .bg-purple-500,
+    .bg-purple-600,
+    .bg-violet-500 { background-color: var(--accent-muted) !important; }
+    .text-purple-300,
+    .text-purple-400,
+    .text-purple-500,
+    .text-purple-600,
+    .text-purple-700,
+    .text-violet-400,
+    .text-violet-500 { color: var(--accent) !important; }
+    .bg-emerald-400,
+    .bg-emerald-500,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-green-500,
+    .bg-green-600 { background-color: var(--success) !important; }
+    .text-emerald-300,
+    .text-emerald-400,
+    .text-emerald-500,
+    .text-green-400,
+    .text-green-500 { color: var(--success) !important; }
+    .text-red-400,
+    .text-red-500,
+    .text-red-600,
+    .text-pink-400,
+    .text-pink-500,
+    .text-rose-400,
+    .text-rose-500 { color: var(--danger) !important; }
+    .bg-red-500,
+    .bg-pink-500,
+    .bg-pink-600 { background-color: var(--danger) !important; }
+    .bg-yellow-100,
+    .bg-yellow-500 { background-color: var(--warning-subtle) !important; }
+    .text-yellow-400,
+    .text-yellow-500,
+    .text-yellow-700,
+    .text-amber-400,
+    .text-amber-500 { color: var(--warning) !important; }
+    .text-orange-400,
+    .text-orange-500,
+    .text-orange-600 { color: var(--accent) !important; }
+    .text-cyan-400,
+    .text-teal-400 { color: var(--accent-teal) !important; }
+    .text-sky-300,
+    .text-sky-400 { color: var(--text-secondary) !important; }
+    .text-green-500\/50,
+    .text-green-400\/50 { color: var(--success) !important; }
+
+    /* Dark-on-dark alert strips (legacy `bg-red-900/60 border-red-700`) now
+       sit on the product surface rather than a grey wash. */
+    .bg-red-900\/60,
+    .bg-yellow-900\/60 { background-color: var(--product-elevated) !important; }
+    .border-red-700,
+    .border-red-800,
+    .border-red-900 { border-color: var(--danger) !important; }
+    .border-yellow-700,
+    .border-yellow-800,
+    .border-yellow-900 { border-color: var(--warning) !important; }
+
+    /* ── State-prefixed variants ──
+       A `.bg-gray-700` rule cannot match `hover:bg-gray-700`, so these needed
+       their own definitions. */
+    .hover\:bg-gray-950:hover,
+    .hover\:bg-gray-900:hover { background-color: var(--surface-hover) !important; }
+    .hover\:bg-gray-800:hover,
+    .hover\:bg-gray-700:hover { background-color: var(--surface-hover) !important; }
+    .hover\:bg-gray-600:hover { background-color: var(--active-overlay) !important; }
+    .hover\:bg-gray-500:hover,
+    .hover\:bg-gray-300:hover { background-color: var(--surface-hover) !important; }
+    .hover\:bg-gray-200:hover,
+    .hover\:bg-gray-100:hover,
+    .hover\:bg-gray-50:hover { background-color: var(--surface-hover) !important; }
+    .hover\:bg-white:hover { background-color: var(--surface-hover) !important; }
+
+    .hover\:bg-white\/5:hover,
+    .hover\:bg-white\/10:hover,
+    .hover\:bg-white\/15:hover,
+    .hover\:bg-white\/20:hover { background-color: var(--active-overlay) !important; }
+
+    .hover\:bg-black\/5:hover,
+    .hover\:bg-black\/10:hover,
+    .hover\:bg-black\/30:hover { background-color: var(--active-overlay) !important; }
+
+    .hover\:text-gray-900:hover,
+    .hover\:text-gray-800:hover { color: var(--text-primary) !important; }
+    .hover\:text-gray-700:hover,
+    .hover\:text-gray-600:hover { color: var(--text-primary) !important; }
+    .hover\:text-gray-500:hover,
+    .hover\:text-gray-400:hover { color: var(--text-secondary) !important; }
+    .hover\:text-gray-300:hover,
+    .hover\:text-gray-200:hover { color: var(--text-primary) !important; }
+    .hover\:text-white:hover { color: var(--text-primary) !important; }
+
+    .hover\:border-gray-700:hover,
+    .hover\:border-gray-600:hover,
+    .hover\:border-gray-500:hover { border-color: var(--stroke-strong) !important; }
+    .hover\:border-gray-400:hover,
+    .hover\:border-gray-300:hover,
+    .hover\:border-gray-200:hover { border-color: var(--stroke-strong) !important; }
+    .hover\:border-white\/20:hover,
+    .hover\:border-white\/30:hover { border-color: var(--stroke-strong) !important; }
+
+    .focus\:bg-gray-700:focus,
+    .focus\:bg-gray-800:focus { background-color: var(--surface-hover) !important; }
+    .focus\:ring-gray-700:focus,
+    .focus\:ring-blue-500:focus,
+    .focus\:ring-purple-500:focus { --tw-ring-color: var(--accent) !important; }
+
+    .active\:bg-gray-700:active,
+    .active\:bg-gray-800:active { background-color: var(--active-overlay) !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DESIGN.md component recipes
+   Reusable classes matching the component specs in DESIGN.md. Prefer these over
+   re-declaring the same declarations at each call site.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+
+    /* feature-card · model-comparison-card · pricing-tier-card — cream, hairline,
+       no shadow. Depth comes from the card being one step darker than canvas. */
+    .quiet-card {
+        background-color: var(--surface-overlay);
+        border: 1px solid var(--stroke-subtle);
+        border-radius: 12px;
+    }
+
+    /* display type — the serif voice, for one-off headings outside the base
+       element rules. */
+    .font-display {
+        font-family: var(--font-display);
+        font-weight: 500;
+        letter-spacing: -0.3px;
+    }
+
+    /* caption-uppercase: section labels, tab labels */
+    .quiet-section-label {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .quiet-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--stroke-subtle);
+    }
+
+    .quiet-row:last-child { border-bottom: none; }
+
+    .quiet-row-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .quiet-row-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        max-width: 480px;
+        line-height: 1.5;
+    }
+
+    /* button-secondary: cream button with a hairline outline */
+    .quiet-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--surface-canvas);
+        border: 1px solid var(--stroke-subtle);
+        border-radius: 8px;
+        padding: 12px 20px;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--text-primary);
+        transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .quiet-btn:hover:not(:disabled) { background-color: var(--surface-hover); }
+
+    /* button-primary: the signature coral CTA. Active state darkens. */
+    .quiet-btn-accent {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        padding: 12px 20px;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--accent-fg);
+        transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .quiet-btn-accent:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
+    .quiet-btn-accent:disabled {
+        background-color: var(--accent-disabled);
+        border-color: var(--accent-disabled);
+        color: var(--text-muted);
+    }
+
+    /* button-ink: the inverse CTA — ink fill on cream, used for the one
+       primary action a cream band cannot carry in coral. */
+    .quiet-btn-ink {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--text-primary);
+        border: 1px solid var(--text-primary);
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--surface-canvas);
+        transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .quiet-btn-ink:hover:not(:disabled) { opacity: 0.88; }
+
+    /* button-secondary-on-dark: stays dark, never inverts to a light fill */
+    .quiet-btn-dark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--product-elevated);
+        border: 1px solid var(--product-border);
+        border-radius: 8px;
+        padding: 12px 20px;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--text-on-dark);
+        transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .quiet-btn-dark:hover:not(:disabled) { background-color: var(--product-active); }
+
+    /* button-text-link */
+    .quiet-btn-text {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
+        transition: color var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .quiet-btn-text:hover:not(:disabled) { color: var(--accent); }
+
+    /* text-link: the coral inline link — one of the system's best small details */
+    .quiet-link {
+        color: var(--accent);
+        transition: color var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .quiet-link:hover { color: var(--accent-hover); }
+
+    /* text-input: 8px radius, 40px tall, hairline border.
+       Focus shifts the border to coral with a 12% outer wash. */
+    .quiet-input {
+        width: 100%;
+        background-color: var(--surface-canvas);
+        border: 1px solid var(--stroke-subtle);
+        border-radius: 8px;
+        padding: 10px 14px;
+        height: 40px;
+        font-size: 16px;
+        color: var(--text-primary);
+        outline: none;
+        transition: border-color var(--transition-fast);
+    }
+
+    .quiet-input:focus { border-color: var(--accent); }
+    .quiet-input::placeholder { color: var(--text-faint); }
+
+    /* badge-pill: cream-strong fill, caption weight */
+    .quiet-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        border-radius: 9999px;
+        background-color: var(--surface-strong);
+        color: var(--text-primary);
+    }
+
+    .quiet-badge-active {
+        background-color: var(--success-subtle);
+        color: var(--success);
+    }
+
+    .quiet-badge-accent {
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    /* category-tab / category-tab-active */
+    .quiet-tab {
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--text-muted);
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .quiet-tab:hover { color: var(--text-primary); }
+
+    .quiet-tab-active {
+        background-color: var(--surface-overlay);
+        color: var(--text-primary);
+    }
+
+    /* Toggle: pill switch, success when on */
+    .quiet-toggle {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        border-radius: 9999px;
+        background-color: var(--stroke-strong);
+        transition: background-color var(--transition-fast);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .quiet-toggle[aria-checked="true"],
+    .quiet-toggle.active { background-color: var(--success); }
+
+    .quiet-toggle-knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: var(--surface-raised);
+        border: 1px solid var(--stroke-strong);
+        transition: transform var(--transition-fast);
+    }
+
+    .quiet-toggle[aria-checked="true"] .quiet-toggle-knob,
+    .quiet-toggle.active .quiet-toggle-knob { transform: translateX(16px); }
+
+    /* ide-pane: an inset well on cream */
+    .cursor-ide-pane {
+        background-color: var(--surface-overlay);
+        border-radius: 8px;
+        padding: 16px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    /* code-window-card: the signature dark product surface. Code lives on the
+       product navy; it never returns to cream. */
+    .product-code-block {
+        background-color: var(--product-soft);
+        border: 1px solid var(--product-border);
+        border-radius: 8px;
+        padding: 20px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-on-dark);
+        overflow-x: auto;
+    }
+
+    /* code-block on cream — for inline snippets, never for the editor itself */
+    .cursor-code-block {
+        background-color: var(--surface-canvas);
+        border: 1px solid var(--stroke-subtle);
+        border-radius: 12px;
+        padding: 20px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-primary);
+        overflow-x: auto;
+    }
+
+    /* ── AI timeline signature: five stages ──
+       Scoped to in-product agent timeline visualizations only. */
+    .timeline-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.88px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        border-radius: 9999px;
+        white-space: nowrap;
+        color: var(--text-primary);
+    }
+
+    .timeline-pill-thinking { background-color: var(--timeline-thinking); }
+    .timeline-pill-grep { background-color: var(--timeline-grep); }
+    .timeline-pill-read { background-color: var(--timeline-read); }
+    .timeline-pill-edit { background-color: var(--timeline-edit); color: #ffffff; }
+    .timeline-pill-done { background-color: var(--timeline-done); color: #141413; }
+
+    /* Icon-button hover wash */
+    .hover-highlight {
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .hover-highlight:hover { background-color: var(--hover-overlay); }
+
+    /* Same wash, tuned for the dark product surfaces */
+    .hover-highlight-dark {
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .hover-highlight-dark:hover { background-color: var(--product-hover); }
+}
+
+/* ─── Utilities ───────────────────────────────────────────────────────────── */
+
+@layer utilities {
+
+    /* Jump-to-line highlight: coral wash with an ink-anchored left bar */
+    .gb-jump-highlight {
+        background-color: var(--accent-subtle);
+        box-shadow: inset 3px 0 0 0 var(--accent) !important;
+        transition: background-color var(--transition-normal);
+    }
+
+    /* Same highlight on the dark editor surface, where the cream wash would
+       never be visible. */
+    .gb-jump-highlight-dark {
+        background-color: rgba(204, 120, 92, 0.18);
+        box-shadow: inset 3px 0 0 0 var(--accent) !important;
+        transition: background-color var(--transition-normal);
+    }
+}
+
+html, body, #root {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+}

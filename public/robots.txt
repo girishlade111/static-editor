@@ -1,0 +1,28 @@
+# robots.txt for GB Coder — LadeStack
+# https://code.ladestack.in/
+# Last updated: 2026-10-15
+
+User-agent: *
+Allow: /
+Allow: /app
+Allow: /features
+Allow: /docs
+Allow: /blog
+Allow: /about
+Allow: /contact
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+
+# Disallow internal APIs and temporary preview popouts
+Disallow: /api/
+Disallow: /preview/
+Disallow: /mpreview/
+Disallow: /preview-popout
+Disallow: /node_modules/
+Disallow: /src/
+
+# Primary Sitemap Declaration
+Sitemap: https://code.ladestack.in/sitemap.xml
+
+# Host
+Host: https://code.ladestack.in

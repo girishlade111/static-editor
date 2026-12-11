@@ -1,0 +1,9 @@
+# Standalone Static Editor Supabase Configuration
+
+project_id = "static-editor"
+
+[functions.github-app-auth]
+verify_jwt = false
+
+[functions.github-app-git-proxy]
+verify_jwt = true

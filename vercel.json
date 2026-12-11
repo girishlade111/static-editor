@@ -1,0 +1,35 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/ai.js": {
+      "maxDuration": 120
+    },
+    "api/ai/inline-completion.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/preview/(.*)", "destination": "/index.html" },
+    { "source": "/mpreview/(.*)", "destination": "/index.html" },
+    { "source": "/preview-popout", "destination": "/index.html" },
+    { "source": "/((?!assets(?:/|$)|.*\\.[^/]+(?:/|$)).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        }
+      ]
+    }
+  ]
+}
