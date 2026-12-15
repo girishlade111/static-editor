@@ -1,10 +1,10 @@
 /**
  * Debounced validation driver.
  *
- * Content is pushed to the validators 500 ms after the last edit rather than on
- * every keystroke. Results flow back through a subscription, because the
- * language services publish markers asynchronously from their workers with no
- * completion signal to await.
+ * Content is pushed to the validators 350 ms after the last edit rather than on
+ * every keystroke. Static + security + build results publish immediately, while
+ * Monaco language-service markers flow back asynchronously through the
+ * subscription as web workers settle.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MultiFileProject } from '../types/files';
@@ -13,9 +13,10 @@ import {
   ValidationSummary,
   validationService,
 } from '../services/validationService';
+import type { BundleError } from '../services/bundlerService';
 
 /** Idle time after the last change before validating. */
-const DEBOUNCE_MS = 500;
+const DEBOUNCE_MS = 350;
 
 export interface ValidationState {
   summary: ValidationSummary;
@@ -28,21 +29,14 @@ export interface ValidationState {
 export const useValidation = (
   project: MultiFileProject,
   enabled = true,
-  /*
-   * Path of the file currently open in the editor. Not used to *select* what gets
-   * validated — the whole project is always synced — but changing files has to
-   * re-trigger a run. Monaco only creates a model once a file has been opened, so
-   * diagnostics for a file the user had never visited did not exist until the
-   * switch, and results already on screen were stale relative to the new file.
-   */
   activePath?: string | null,
+  buildErrors: BundleError[] = [],
 ): ValidationState => {
   const [summary, setSummary] = useState<ValidationSummary>(EMPTY_SUMMARY);
   const [isValidating, setIsValidating] = useState(false);
   const [manualTrigger, setManualTrigger] = useState(0);
   const pendingRef = useRef(false);
 
-  // Results arrive whenever a worker finishes, so subscribe once.
   useEffect(() => {
     if (!enabled) return;
     return validationService.subscribe((next) => {
@@ -54,32 +48,21 @@ export const useValidation = (
     });
   }, [enabled]);
 
-  /*
-   * `project` is in the dependency list because a new object identity is exactly
-   * what "the code changed" means here; the debounce is what keeps that from
-   * becoming per-keystroke work. `activePath` is there so switching files
-   * re-validates too — see the parameter comment.
-   */
   useEffect(() => {
     if (!enabled) return;
     setIsValidating(true);
     pendingRef.current = true;
 
     const timer = setTimeout(() => {
-      validationService.syncProject(project);
-      /*
-       * Marker-driven results may land later. Clear the spinner on a ceiling so
-       * it cannot stick on if a worker publishes nothing new (for example when
-       * an edit produced no change in diagnostics).
-       */
+      validationService.syncProject(project, buildErrors);
       setTimeout(() => {
         pendingRef.current = false;
         setIsValidating(false);
-      }, 1500);
-    }, DEBOUNCE_MS);
+      }, 1200);
+    }, manualTrigger > 0 ? 0 : DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [project, enabled, manualTrigger, activePath]);
+  }, [project, enabled, manualTrigger, activePath, buildErrors]);
 
   const revalidate = useCallback(() => setManualTrigger((value) => value + 1), []);
 

@@ -53,15 +53,22 @@ const MultiFileEditor: React.FC<MultiFileEditorProps> = ({
 }) => {
   const { activeFile } = workspace;
   const { isDark } = useTheme();
+  const editorInstanceRef = React.useRef<unknown>(null);
+  const monacoInstanceRef = React.useRef<unknown>(null);
 
   const handleWillMount = (monaco: Monaco) => defineGbCoderTheme(monaco);
 
+  // Re-register the active file key whenever the user switches tabs, since
+  // Monaco keeps a single editor instance and swaps models via `path`.
+  React.useEffect(() => {
+    if (activeFile && editorInstanceRef.current && monacoInstanceRef.current) {
+      onEditorReady?.(activeFile.path, editorInstanceRef.current, monacoInstanceRef.current);
+    }
+  }, [activeFile?.path, onEditorReady, activeFile]);
+
   const handleMount = (editor: unknown, monaco: unknown) => {
-    /*
-     * The instance is now retained (via onEditorReady) instead of being
-     * dropped. Without it, nothing could reveal a line in multi-file mode, so
-     * Problems rows and stack frames had nowhere to navigate to.
-     */
+    editorInstanceRef.current = editor;
+    monacoInstanceRef.current = monaco;
     if (activeFile) onEditorReady?.(activeFile.path, editor, monaco);
 
     if (monaco) {

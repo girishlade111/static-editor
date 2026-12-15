@@ -831,15 +831,11 @@ function App() {
   });
 
   /*
-   * Validation. Debounced inside the hook, and driven from App rather than from
-   * the console panel so the problem count stays live even while the user is
-   * looking at the Live Preview tab.
-   *
-   * `isValidationReady` flips once an editor has mounted and handed its Monaco
-   * instance to the service, which is what owns the language workers.
+   * `isValidationReady` starts true because static + security analysis runs
+   * immediately without waiting for Monaco, and upgrades with language-worker
+   * markers as soon as an editor hands Monaco to the service.
    */
   const [isValidationReady, setIsValidationReady] = useState(validationService.isReady());
-  const validation = useValidation(fileProject, isValidationReady, workspace.activePath);
 
   /**
    * Called by every editor on mount. Registers the instance for click-to-jump
@@ -1143,6 +1139,17 @@ function App() {
     project: fileProject,
     onConsoleLog: handleConsoleLog,
   });
+
+  /*
+   * Unified live diagnostics: static analysis, OWASP/CWE security checks,
+   * Monaco language workers, and client-side bundler errors.
+   */
+  const validation = useValidation(
+    fileProject,
+    isValidationReady,
+    workspace.activePath,
+    projectBundle.errors,
+  );
 
   /**
    * Selection handler for the multi-file editor, so the AI selection toolbar
@@ -3932,6 +3939,7 @@ function App() {
                   fontSize={settings.editorFontSize}
                   buildStatus={projectBundle.status}
                   buildErrors={projectBundle.errors}
+                  validationSummary={validation.summary}
                   onSelectionChange={handleMultiFileSelectionChange}
                   onEditorReady={handleEditorReady}
                 />
@@ -3957,8 +3965,8 @@ function App() {
               onEditorReady={(editor, monaco) => handleEditorReady('html', editor, monaco)}
               fontFamily={getFontFamilyCSS(settings.editorFontFamily)}
               fontSize={settings.editorFontSize}
-              errorCount={validation.summary.issues.filter(i => i.source === 'html' && i.severity === 'error').length}
-              warningCount={validation.summary.issues.filter(i => i.source === 'html' && i.severity === 'warning').length}
+              errorCount={validation.summary.issues.filter(i => i.file === 'html' && i.severity === 'error').length}
+              warningCount={validation.summary.issues.filter(i => i.file === 'html' && i.severity === 'warning').length}
             />
 
             <EditorPanel
@@ -3974,8 +3982,8 @@ function App() {
               onEditorReady={(editor, monaco) => handleEditorReady('css', editor, monaco)}
               fontFamily={getFontFamilyCSS(settings.editorFontFamily)}
               fontSize={settings.editorFontSize}
-              errorCount={validation.summary.issues.filter(i => i.source === 'css' && i.severity === 'error').length}
-              warningCount={validation.summary.issues.filter(i => i.source === 'css' && i.severity === 'warning').length}
+              errorCount={validation.summary.issues.filter(i => i.file === 'css' && i.severity === 'error').length}
+              warningCount={validation.summary.issues.filter(i => i.file === 'css' && i.severity === 'warning').length}
             />
 
             <EditorPanel
@@ -3993,8 +4001,8 @@ function App() {
               fontSize={settings.editorFontSize}
               jsEditorMode={jsEditorMode}
               onJsEditorModeChange={setJsEditorMode}
-              errorCount={validation.summary.issues.filter(i => i.source === 'js' && i.severity === 'error').length}
-              warningCount={validation.summary.issues.filter(i => i.source === 'js' && i.severity === 'warning').length}
+              errorCount={validation.summary.issues.filter(i => i.file === 'javascript' && i.severity === 'error').length}
+              warningCount={validation.summary.issues.filter(i => i.file === 'javascript' && i.severity === 'warning').length}
             />
           </div>
           )}

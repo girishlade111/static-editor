@@ -16,7 +16,7 @@ export const CONSOLE_BRIDGE_CHANNEL = 'static-editor-preview-bridge';
 export type ConsoleLevel = 'log' | 'info' | 'warn' | 'error' | 'debug';
 
 /** Where a message came from, which drives how it is presented. */
-export type ConsoleOrigin = 'console' | 'window-error' | 'unhandled-rejection';
+export type ConsoleOrigin = 'console' | 'window-error' | 'unhandled-rejection' | 'eval-result';
 
 export interface StackFrame {
   /** Function name, when the engine reported one. */
@@ -162,7 +162,7 @@ export const parseBridgeMessage = (
     return data as unknown as ConsoleBridgeLifecycleMessage;
   }
   if (data.kind !== 'console' || !['log', 'info', 'warn', 'error', 'debug'].some((level) => level === data.level) ||
-      !['console', 'window-error', 'unhandled-rejection'].some((origin) => origin === data.origin) ||
+      !['console', 'window-error', 'unhandled-rejection', 'eval-result'].some((origin) => origin === data.origin) ||
       !bridgeNumber(data.timestamp) || !bridgeNumber(data.seq) || !bridgeNumber(data.groupDepth) ||
       !Array.isArray(data.args) || data.args.length > 32 ||
       !data.args.every((arg: unknown) => valueOk(arg, 0)) || !stack(data.stack)) return null;
@@ -630,6 +630,31 @@ const BRIDGE_SOURCE = String.raw`
       'Uncaught (in promise)',
       reason === undefined ? '(no reason)' : reason
     ], stack);
+  });
+
+  /* Interactive Console REPL: evaluate expressions posted by the parent workbench. */
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent) return;
+    var payload = event.data;
+    if (!payload || payload.channel !== CHANNEL || payload.kind !== 'eval' || payload.runId !== RUN_ID) return;
+    if (typeof payload.code !== 'string' || !payload.code.trim()) return;
+    var code = payload.code.trim();
+    try {
+      var result;
+      try {
+        result = (0, eval)('(' + code + ')');
+      } catch (syntaxErr) {
+        if (syntaxErr instanceof SyntaxError) {
+          result = (0, eval)(code);
+        } else {
+          throw syntaxErr;
+        }
+      }
+      send('log', 'eval-result', [result], []);
+    } catch (err) {
+      var errStack = err instanceof Error ? parseStack(err.stack) : [];
+      send('error', 'eval-result', [err instanceof Error ? err : String(err)], errStack);
+    }
   });
 
   /* Tells the parent a fresh document is live, so it can clear the feed. */

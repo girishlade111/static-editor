@@ -20,13 +20,14 @@ export type { ConsoleLevel, SerializedValue, SourceLocation, StackFrame };
  * attempts. Neither comes from the preview iframe, which matters for clearing:
  * see `clearPageMessages`.
  */
-export type ConsoleMessageOrigin = ConsoleOrigin | 'build' | 'voice';
+export type ConsoleMessageOrigin = ConsoleOrigin | 'build' | 'voice' | 'eval-input';
 
 /** Origins produced by the preview document itself. */
 export const PAGE_ORIGINS: readonly ConsoleMessageOrigin[] = Object.freeze([
   'console',
   'window-error',
   'unhandled-rejection',
+  'eval-result',
 ]);
 
 /** A stack frame paired with the user-file location it resolved to, if any. */

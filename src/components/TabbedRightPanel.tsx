@@ -1,5 +1,5 @@
-import React, { useEffect, useState, Suspense, forwardRef, useRef } from 'react';
-import { Eye, Terminal } from 'lucide-react';
+import React, { useCallback, useEffect, useState, Suspense, forwardRef, useRef } from 'react';
+import { AlertTriangle, Eye, ShieldAlert, Terminal, XCircle } from 'lucide-react';
 import PreviewPanel from './PreviewPanel';
 import { JSEditorMode } from '../types';
 import { MultiFileProject, ProjectType } from '../types/files';
@@ -7,6 +7,7 @@ import { ValidationSummary } from '../services/validationService';
 import type { PackageResolutionError, ResolvedPackage } from '../services/packageResolver';
 import type { ConsoleMessage } from '../types/consoleFeed';
 import type { ConsoleCounts } from '../hooks/useConsoleFeed';
+import type { ConsoleMode } from './EnhancedConsole';
 import { lazyWithRecovery } from '../utils/loadChunk';
 
 // Lazy load heavy components
@@ -15,9 +16,9 @@ const EnhancedConsole = lazyWithRecovery(() => import('./EnhancedConsole'), 'The
 type TabType = 'preview' | 'console';
 
 interface TabbedRightPanelProps {
-    /** Console errors, shown on the Console tab badge. */
+    /** Console errors, shown on the Console tab status indicators. */
     errorCount: number;
-    /** Validation errors, added to the same badge so problems are visible
+    /** Validation errors, added to the same indicator so problems are visible
      *  without opening the panel. */
     problemCount: number;
 
@@ -56,7 +57,7 @@ interface TabbedRightPanelProps {
     bundledCss?: string;
     importMap?: Record<string, string>;
     isResolvingPackages?: boolean;
-    
+
     // Custom Injections
     customInjections?: any[];
     onOpenInjectionManager?: () => void;
@@ -88,7 +89,7 @@ const TabbedRightPanel = forwardRef<HTMLDivElement, TabbedRightPanelProps>(({
     isValidating,
     isValidationReady,
     onRevalidate,
-    // Terminal props
+    // Package summary props
     resolvedPackages,
     unresolvedPackages,
     panelRequest,
@@ -102,148 +103,213 @@ const TabbedRightPanel = forwardRef<HTMLDivElement, TabbedRightPanelProps>(({
     onOpenInjectionManager,
 }, ref) => {
     const [activeTab, setActiveTab] = useState<TabType>('preview');
+    const [consoleMode, setConsoleMode] = useState<ConsoleMode>('validator');
+    const [preserveLog, setPreserveLog] = useState(false);
 
     /*
-     * A voice command can ask for a specific panel. `preview` maps to the outer
-     * Live Preview tab; the other three live inside the console panel, so the
-     * outer tab switches and the request is forwarded to the sub-tab strip.
-     */
-    /*
      * One-shot: consumed once applied. Holding it indefinitely re-applied the
-     * last request whenever the console panel remounted (which happens on every
-     * outer tab switch), silently dragging the user back to a sub-tab they had
-     * since navigated away from.
+     * last request whenever the console panel remounted, silently dragging the
+     * user back to a sub-tab they had since navigated away from.
      */
     const [subTabRequest, setSubTabRequest] = useState<
-        { tab: 'console' | 'validator' | 'preview'; nonce: number } | null
+        { tab: ConsoleMode; nonce: number } | null
     >(null);
 
     useEffect(() => {
         if (!panelRequest) return;
         setActiveTab(panelRequest.tab === 'preview' ? 'preview' : 'console');
-        if (panelRequest.tab !== 'preview') setSubTabRequest(panelRequest);
+        if (panelRequest.tab !== 'preview') {
+            setConsoleMode(panelRequest.tab);
+            setSubTabRequest(panelRequest);
+        }
     }, [panelRequest]);
+
     const internalRef = useRef<HTMLDivElement>(null);
-    
-    // Use the passed ref or internal ref
     const previewRef = ref || internalRef;
 
-    const tabs: { id: TabType; label: string; icon: React.ReactNode; badge?: number; badgeColor?: string }[] = [
-        {
-            id: 'preview',
-            label: 'Live Preview',
-            icon: <Eye className="w-4 h-4" />,
+    const evaluatorRef = useRef<((code: string) => boolean) | null>(null);
+    const handleRegisterEvaluator = useCallback((fn: ((code: string) => boolean) | null) => {
+        evaluatorRef.current = fn;
+    }, []);
+
+    const handlePreviewReset = useCallback(() => {
+        if (!preserveLog) {
+            onPreviewReset?.();
+        }
+    }, [preserveLog, onPreviewReset]);
+
+    const handleEvaluateExpression = useCallback(
+        (code: string) => {
+            onConsoleMessage({
+                level: 'log',
+                origin: 'eval-input',
+                args: [{ kind: 'string', value: code }],
+                stack: [],
+                timestamp: Date.now(),
+                groupDepth: 0,
+            });
+            const dispatched = evaluatorRef.current?.(code) ?? false;
+            if (!dispatched) {
+                onConsoleMessage({
+                    level: 'warn',
+                    origin: 'console',
+                    args: [
+                        {
+                            kind: 'string',
+                            value: 'Preview iframe is not ready yet — unable to evaluate expression.',
+                        },
+                    ],
+                    stack: [],
+                    timestamp: Date.now(),
+                    groupDepth: 0,
+                });
+            }
         },
-        {
-            id: 'console',
-            label: 'Console',
-            icon: <Terminal className="w-4 h-4" />,
-            /* Real-time: console errors plus outstanding validation errors. */
-            badge: errorCount + problemCount > 0 ? errorCount + problemCount : undefined,
-            badgeColor: 'bg-red-500',
-        },
-    ];
+        [onConsoleMessage],
+    );
+
+    const totalErrors = errorCount + problemCount;
+    const totalWarnings = consoleCounts.warn + validation.warnings;
+    const totalSecurity = validation.security;
 
     /*
-     * The preview stays mounted regardless of which tab is showing.
-     *
-     * Previously these two tabs were mutually exclusive, which meant selecting
-     * Console destroyed the preview iframe -- so the console could never
-     * receive output while the user was actually looking at it, and returning to
-     * Preview re-ran the document and wiped the feed. The console panel is
-     * opaque and simply covers the preview when active, so the iframe keeps
-     * running and keeps its real dimensions (screenshot capture depends on
-     * those).
+     * The preview stays mounted regardless of which tab is showing so the
+     * sandboxed iframe keeps running and feeding the console & REPL live.
      */
     const renderPreview = () => (
         <PreviewPanel
-                        ref={previewRef}
-                        html={html}
-                        css={css}
-                        javascript={javascript}
-                        jsEditorMode={jsEditorMode}
-                        onConsoleMessage={onConsoleMessage}
-                        onPreviewReset={onPreviewReset}
-                        autoRunJS={autoRunJS}
-                        previewDelay={previewDelay}
-                        projectType={projectType}
-                        bundledCode={bundledCode}
-                        bundledCss={bundledCss}
-                        importMap={importMap}
-                        isResolvingPackages={isResolvingPackages}
-                        customInjections={customInjections}
+            ref={previewRef}
+            html={html}
+            css={css}
+            javascript={javascript}
+            jsEditorMode={jsEditorMode}
+            onConsoleMessage={onConsoleMessage}
+            onPreviewReset={handlePreviewReset}
+            onRegisterEvaluator={handleRegisterEvaluator}
+            autoRunJS={autoRunJS}
+            previewDelay={previewDelay}
+            projectType={projectType}
+            bundledCode={bundledCode}
+            bundledCss={bundledCss}
+            importMap={importMap}
+            isResolvingPackages={isResolvingPackages}
+            customInjections={customInjections}
         />
     );
 
     const renderConsole = () => (
-                    <Suspense fallback={
-                        <div className="bg-product border border-stroke-dark rounded-lg p-4 text-center">
-                            <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                            <p className="text-content-on-dark-soft text-sm">Loading Console...</p>
-                        </div>
-                    }>
-                        <div className="h-full min-h-0 flex flex-col">
-                            <EnhancedConsole
-                                messages={consoleMessages}
-                                counts={consoleCounts}
-                                onClear={onClearConsole}
-                                html={html}
-                                css={css}
-                                javascript={javascript}
-                                project={project}
-                                validation={validation}
-                                isValidating={isValidating}
-                                isValidationReady={isValidationReady}
-                                onRevalidate={onRevalidate}
-                                resolvedPackages={resolvedPackages}
-                                unresolvedPackages={unresolvedPackages}
-                                isResolvingPackages={isResolvingPackages}
-                                subTabRequest={subTabRequest}
-                                onSubTabRequestHandled={() => setSubTabRequest(null)}
-                                className="flex-1"
-                            />
-                        </div>
-                    </Suspense>
+        <Suspense
+            fallback={
+                <div className="bg-product border border-stroke-dark rounded-lg p-4 text-center">
+                    <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                    <p className="text-content-muted text-sm">Loading Workbench...</p>
+                </div>
+            }
+        >
+            <div className="h-full min-h-0 flex flex-col">
+                <EnhancedConsole
+                    messages={consoleMessages}
+                    counts={consoleCounts}
+                    onClear={onClearConsole}
+                    onEvaluate={handleEvaluateExpression}
+                    preserveLog={preserveLog}
+                    onTogglePreserveLog={() => setPreserveLog((v) => !v)}
+                    html={html}
+                    css={css}
+                    javascript={javascript}
+                    project={project}
+                    validation={validation}
+                    isValidating={isValidating}
+                    isValidationReady={isValidationReady}
+                    onRevalidate={onRevalidate}
+                    resolvedPackages={resolvedPackages}
+                    unresolvedPackages={unresolvedPackages}
+                    isResolvingPackages={isResolvingPackages}
+                    activeMode={consoleMode}
+                    onModeChange={setConsoleMode}
+                    subTabRequest={subTabRequest}
+                    onSubTabRequestHandled={() => setSubTabRequest(null)}
+                    className="flex-1"
+                />
+            </div>
+        </Suspense>
     );
 
     return (
         <div className="flex flex-col h-full bg-surface-base border border-stroke-subtle rounded-lg overflow-hidden">
             {/* Tab Navigation */}
             <div className="flex items-center bg-surface-raised border-b border-stroke-subtle px-2 compact:shrink-0 compact:overflow-x-auto">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        data-testid={`right-tab-${tab.id}`}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`
+                {/* Live Preview Tab (untouched) */}
+                <button
+                    data-testid="right-tab-preview"
+                    onClick={() => setActiveTab('preview')}
+                    className={`
               flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors
               border-b-2 -mb-[1px]
               compact:min-h-[44px] compact:shrink-0 compact:whitespace-nowrap
-              ${activeTab === tab.id
-                                ? 'text-content-primary border-accent'
-                                : 'text-content-muted border-transparent hover:text-content-primary'
-                            }
+              ${activeTab === 'preview'
+                            ? 'text-content-primary border-accent'
+                            : 'text-content-muted border-transparent hover:text-content-primary'
+                        }
             `}
-                        aria-selected={activeTab === tab.id}
-                        role="tab"
-                    >
-                        {tab.icon}
-                        {/* Only two outer tabs, so the labels fit even at 375px.
-                            The strip scrolls rather than clipping if they don't. */}
-                        <span>{tab.label}</span>
-                        {tab.badge !== undefined && tab.badge > 0 && (
-                            <span
-                                className={`
-                  ${tab.badgeColor} text-accent-fg text-xs font-bold
-                  px-1.5 py-0.5 rounded-full min-w-[20px] text-center
-                  flex items-center justify-center
-                `}
-                            >
-                                {tab.badge > 99 ? '99+' : tab.badge}
-                            </span>
-                        )}
-                    </button>
-                ))}
+                    aria-selected={activeTab === 'preview'}
+                    role="tab"
+                >
+                    <Eye className="w-4 h-4" />
+                    <span>Live Preview</span>
+                </button>
+
+                {/* Console & Problems Workbench Tab */}
+                <button
+                    data-testid="right-tab-console"
+                    onClick={() => setActiveTab('console')}
+                    className={`
+              flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors
+              border-b-2 -mb-[1px]
+              compact:min-h-[44px] compact:shrink-0 compact:whitespace-nowrap
+              ${activeTab === 'console'
+                            ? 'text-content-primary border-accent'
+                            : 'text-content-muted border-transparent hover:text-content-primary'
+                        }
+            `}
+                    aria-selected={activeTab === 'console'}
+                    role="tab"
+                >
+                    <Terminal className="w-4 h-4" />
+                    <span>Console</span>
+                    {(totalErrors > 0 || totalWarnings > 0 || totalSecurity > 0) && (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+                            {totalErrors > 0 && (
+                                <span
+                                    className="inline-flex items-center gap-0.5 text-danger font-semibold"
+                                    title={`${totalErrors} error${totalErrors === 1 ? '' : 's'}`}
+                                >
+                                    <XCircle className="w-3.5 h-3.5" />
+                                    {totalErrors > 99 ? '99+' : totalErrors}
+                                </span>
+                            )}
+                            {totalWarnings > 0 && (
+                                <span
+                                    className="inline-flex items-center gap-0.5 text-warning font-semibold"
+                                    title={`${totalWarnings} warning${totalWarnings === 1 ? '' : 's'}`}
+                                >
+                                    <AlertTriangle className="w-3.5 h-3.5" />
+                                    {totalWarnings > 99 ? '99+' : totalWarnings}
+                                </span>
+                            )}
+                            {totalSecurity > 0 && (
+                                <span
+                                    className="inline-flex items-center gap-0.5 text-danger"
+                                    title={`${totalSecurity} security finding${totalSecurity === 1 ? '' : 's'}`}
+                                >
+                                    <ShieldAlert className="w-3.5 h-3.5" />
+                                    {totalSecurity}
+                                </span>
+                            )}
+                        </span>
+                    )}
+                </button>
+
                 {customInjections.filter((i: any) => i.enabled).length > 0 && (
                     <button
                         onClick={onOpenInjectionManager}

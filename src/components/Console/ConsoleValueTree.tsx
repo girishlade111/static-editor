@@ -3,67 +3,71 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { SerializedValue } from '../../services/consoleBridge';
 
 /**
- * Chrome-DevTools-style value renderer.
- *
- * Primitives render inline and syntax-coloured; objects, arrays, Maps and Sets
- * render as a one-line preview that expands into a nested tree on click,
- * collapsed by default. The previous console flattened every object to the
- * literal text `[Object]`.
+ * DevTools-style structural value renderer with light & dark mode contrast.
  */
 
 interface ConsoleValueTreeProps {
   value: SerializedValue;
-  /** Nesting level, used to cap auto-expansion and indent children. */
   depth?: number;
-  /** Property name shown before the value inside a tree. */
   label?: string;
+  /** When true, top-level plain strings render cleanly without wrapping quotes (matching DevTools console.log). */
+  unquotedString?: boolean;
 }
 
-/** Inline, non-expandable rendering for primitives. */
-const Primitive: React.FC<{ value: SerializedValue }> = ({ value }) => {
+const Primitive: React.FC<{ value: SerializedValue; unquotedString?: boolean }> = ({
+  value,
+  unquotedString = false,
+}) => {
   switch (value.kind) {
     case 'string':
+      if (unquotedString) {
+        return (
+          <span className="text-content-primary whitespace-pre-wrap">
+            {value.value}
+            {value.truncated && <span className="text-content-muted">… (truncated)</span>}
+          </span>
+        );
+      }
       return (
-        <span className="text-amber-300">
+        <span className="text-amber">
           &quot;{value.value}
-          {value.truncated && <span className="text-content-on-dark-soft">… (truncated)</span>}&quot;
+          {value.truncated && <span className="text-content-muted">… (truncated)</span>}&quot;
         </span>
       );
     case 'number':
-      return <span className="text-teal-300">{value.value}</span>;
+      return <span className="text-teal tabular-nums">{value.value}</span>;
     case 'bigint':
-      return <span className="text-teal-300">{value.value}n</span>;
+      return <span className="text-teal tabular-nums">{value.value}n</span>;
     case 'boolean':
-      return <span className="text-accent">{String(value.value)}</span>;
+      return <span className="text-accent font-medium">{String(value.value)}</span>;
     case 'null':
-      return <span className="text-content-on-dark-soft">null</span>;
+      return <span className="text-content-muted italic">null</span>;
     case 'undefined':
-      return <span className="text-content-on-dark-soft">undefined</span>;
+      return <span className="text-content-muted italic">undefined</span>;
     case 'symbol':
-      return <span className="text-emerald-300">{value.value}</span>;
+      return <span className="text-success">{value.value}</span>;
     case 'function':
       return (
-        <span className="text-accent italic">
+        <span className="text-teal italic">
           {value.isClass ? 'class' : 'ƒ'} {value.name}
           {value.isClass ? '' : '()'}
         </span>
       );
     case 'date':
-      return <span className="text-teal-300">{value.value}</span>;
+      return <span className="text-teal">{value.value}</span>;
     case 'regexp':
-      return <span className="text-rose-300">{value.value}</span>;
+      return <span className="text-danger">{value.value}</span>;
     case 'node':
-      return <span className="text-orange-300">{value.preview}</span>;
+      return <span className="text-amber">{value.preview}</span>;
     case 'circular':
-      return <span className="text-content-on-dark-soft italic">[Circular]</span>;
+      return <span className="text-content-muted italic">[Circular]</span>;
     case 'max-depth':
-      return <span className="text-content-on-dark-soft italic">{value.preview} …</span>;
+      return <span className="text-content-muted italic">{value.preview} …</span>;
     case 'unserializable':
-      return <span className="text-content-on-dark-soft italic">[{value.preview}]</span>;
+      return <span className="text-content-muted italic">[{value.preview}]</span>;
     case 'error':
-      /* The stack renders below the row as clickable frames, not inline here. */
       return (
-        <span className="text-red-300">
+        <span className="text-danger font-medium">
           {value.name}: {value.message}
         </span>
       );
@@ -72,13 +76,11 @@ const Primitive: React.FC<{ value: SerializedValue }> = ({ value }) => {
   }
 };
 
-/** True when the value has children worth expanding. */
 const isExpandable = (
   value: SerializedValue,
 ): value is Extract<SerializedValue, { kind: 'array' | 'object' | 'collection' }> =>
   value.kind === 'array' || value.kind === 'object' || value.kind === 'collection';
 
-/** Collapsed one-line summary, mirroring devtools' preview text. */
 const summaryOf = (value: SerializedValue): string => {
   switch (value.kind) {
     case 'array':
@@ -96,15 +98,19 @@ const summaryOf = (value: SerializedValue): string => {
   }
 };
 
-const ConsoleValueTree: React.FC<ConsoleValueTreeProps> = ({ value, depth = 0, label }) => {
-  // Collapsed by default at every level, as the brief requires.
+const ConsoleValueTree: React.FC<ConsoleValueTreeProps> = ({
+  value,
+  depth = 0,
+  label,
+  unquotedString = false,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!isExpandable(value)) {
     return (
       <span>
-        {label !== undefined && <span className="text-accent">{label}: </span>}
-        <Primitive value={value} />
+        {label !== undefined && <span className="text-content-secondary">{label}: </span>}
+        <Primitive value={value} unquotedString={unquotedString && depth === 0 && label === undefined} />
       </span>
     );
   }
@@ -116,17 +122,17 @@ const ConsoleValueTree: React.FC<ConsoleValueTreeProps> = ({ value, depth = 0, l
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex items-start gap-0.5 text-left hover:bg-product-hover rounded px-0.5 -mx-0.5"
+        className="inline-flex items-start gap-0.5 text-left hover:bg-product-hover rounded px-0.5 -mx-0.5 text-content-primary"
         aria-expanded={isOpen}
         title={isOpen ? 'Collapse' : 'Expand'}
       >
         {isOpen ? (
-          <ChevronDown className="w-3 h-3 mt-[3px] flex-shrink-0 text-content-on-dark-soft" />
+          <ChevronDown className="w-3 h-3 mt-[3px] flex-shrink-0 text-content-muted" />
         ) : (
-          <ChevronRight className="w-3 h-3 mt-[3px] flex-shrink-0 text-content-on-dark-soft" />
+          <ChevronRight className="w-3 h-3 mt-[3px] flex-shrink-0 text-content-muted" />
         )}
-        {label !== undefined && <span className="text-accent">{label}: </span>}
-        <span className="text-content-on-dark-soft">{summaryOf(value)}</span>
+        {label !== undefined && <span className="text-content-secondary">{label}: </span>}
+        <span className="text-content-secondary">{summaryOf(value)}</span>
       </button>
 
       {isOpen && (
@@ -137,7 +143,7 @@ const ConsoleValueTree: React.FC<ConsoleValueTreeProps> = ({ value, depth = 0, l
             </div>
           ))}
           {truncated && (
-            <div className="text-content-on-dark-soft italic text-xs">
+            <div className="text-content-muted italic text-xs">
               … more entries not captured (limit reached)
             </div>
           )}

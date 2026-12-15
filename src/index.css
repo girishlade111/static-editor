@@ -213,6 +213,17 @@ html:not([data-theme="light"]) {
   --accent-muted: #999999;
   --accent-subtle: rgba(0, 120, 212, 0.15);
   --accent-disabled: var(--muted);
+
+  --accent-teal: #4ec9b0;
+  --accent-teal-subtle: rgba(78, 201, 176, 0.14);
+  --accent-amber: #cca700;
+  --accent-amber-subtle: rgba(204, 167, 0, 0.16);
+  --warning: #cca700;
+  --warning-subtle: rgba(204, 167, 0, 0.16);
+  --danger: #f14c4c;
+  --danger-subtle: rgba(241, 76, 76, 0.15);
+  --success: #3fb950;
+  --success-subtle: rgba(63, 185, 80, 0.14);
 }
 
 @theme inline {

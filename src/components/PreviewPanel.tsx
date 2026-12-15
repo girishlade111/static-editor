@@ -5,6 +5,7 @@ import { JSEditorMode } from '../types';
 import { MOUNT_ELEMENT_ID, ProjectType } from '../types/files';
 import { externalLibraryService } from '../services/externalLibraryService';
 import {
+  CONSOLE_BRIDGE_CHANNEL,
   StackMappingContext,
   buildConsoleBridgeScript,
   mapStackFrame,
@@ -70,6 +71,8 @@ interface PreviewPanelProps {
   isResolvingPackages?: boolean;
   /** Custom Code Injections */
   customInjections?: CustomInjection[];
+  /** Registers an imperative JS evaluator targeting the live preview iframe for the Console REPL. */
+  onRegisterEvaluator?: (evaluator: ((code: string) => boolean) | null) => void;
 }
 
 /**
@@ -123,6 +126,7 @@ const PreviewPanel = forwardRef<HTMLDivElement, PreviewPanelProps>(({
   importMap = {},
   isResolvingPackages = false,
   customInjections = [],
+  onRegisterEvaluator,
 }, ref) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   /** Monotonic run counter, and the id of the document currently mounted. */
@@ -206,6 +210,28 @@ const PreviewPanel = forwardRef<HTMLDivElement, PreviewPanelProps>(({
     const container = document.getElementById('preview-container');
     return container as HTMLDivElement;
   });
+
+  // Expose interactive REPL evaluation against the live sandboxed preview iframe
+  useEffect(() => {
+    if (!onRegisterEvaluator) return;
+    const evaluateInPreview = (code: string): boolean => {
+      const target = iframeRef.current?.contentWindow;
+      const runId = currentRunIdRef.current;
+      if (!target || !runId) return false;
+      target.postMessage(
+        {
+          channel: CONSOLE_BRIDGE_CHANNEL,
+          kind: 'eval',
+          runId,
+          code,
+        },
+        '*',
+      );
+      return true;
+    };
+    onRegisterEvaluator(evaluateInPreview);
+    return () => onRegisterEvaluator(null);
+  }, [onRegisterEvaluator]);
 
   // Transpile TypeScript/TSX asynchronously when needed
   const shouldTranspile = jsEditorMode === 'typescript' || jsEditorMode === 'tsx';
